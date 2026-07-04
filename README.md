@@ -136,7 +136,9 @@ checkpoints/fildeep_train_<mode_id>/best.pth
 logs/fildeep_train_<mode_id>/log.log
 ```
 
-## 🧪 Test
+Due to differences in hardware, runtime environments, and random seeds, the reproduced results may vary slightly. Nevertheless, the overall trend is generally consistent: multi-fidelity learning significantly outperforms single-fidelity learning baselines (i.e., LF-only and HF-only), which supports our main experimental observation.
+
+## 📊 Test
 
 Set the following options in `configs/config.ini`:
 
@@ -185,7 +187,7 @@ If you find our work useful for your research, please consider citing our paper:
 
 ```bibtex
 @inproceedings{FilDeep,
-  title={{FilDeep}: Learning large deformations of elastic-plastic solids with multi-fidelity data},
+  title={{FilDeep}: Learning Large Deformations of Elastic-Plastic Solids with Multi-Fidelity Data},
   author={Tang, Jianheng and Tao, Shilong and Feng, Zhe and Sun, Haonan and Wang, Menglu and Zhu, Zhanxing and Liu, Yunhuai},
   booktitle={Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V. 1},
   pages={2458--2469},
