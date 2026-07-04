@@ -1,120 +1,91 @@
 # FilDeep
 
-This is the implementation of **FilDeep: Learning Large Deformations of Elastic-Plastic Solids with Multi-Fidelity Data**.
+FilDeep: Learning Large Deformations of Elastic-Plastic Solids with Multi-Fidelity Data. Accepted in KDD 26.
 
-FilDeep is a fidelity-based deep learning framework for predicting large deformations of elastic-plastic solids. The code follows the naming used in the paper, including shared encoders, low-fidelity and high-fidelity processors, attention-enabled cross-fidelity modules, and shared decoders.
+## ⚙️ Installation
 
-## Installation Guide
+We recommend using **Python 3.11**.
 
-We recommend using Python 3.11.
-
-Create and activate a virtual environment inside the `Fildeep` project:
-
-```powershell
+```bash
 cd Fildeep
-```
-
-Install the required packages:
-
-```powershell
 python -m pip install -r requirements.txt
 ```
 
-## Dataset
+## 📦 Dataset
 
-Due to the large size of the constructed dataset, it should be downloaded separately and placed under the `data` folder of this project.
+Due to its large size, the dataset should be downloaded separately from [Google Drive](https://drive.google.com/drive/folders/1x5AO2c34wxt0ZFegdhGJASKjOgEoX1Vr?usp=sharing).
 
-The reference dataset can be downloaded from [Google Drive](https://drive.google.com/drive/folders/1x5AO2c34wxt0ZFegdhGJASKjOgEoX1Vr?usp=sharing).
-
-After downloading, extract the dataset and place it under:
+After downloading and extracting the dataset, place it under:
 
 ```text
 Fildeep/data/
 ```
 
-When running commands from the project root, the data folder should also be accessible as:
+Expected structure:
 
 ```text
-./data/
+data/
+├── LF_data/
+│   ├── original_strip_line/
+│   ├── mould_line/
+│   ├── strip_section_tiff/
+│   ├── stretch_bending_params/
+│   ├── unload_strip_line/
+|   └── cost_time/
+└── HF_data/
+    ├── original_strip_line/
+    ├── mould_line/
+    ├── strip_section_tiff/
+    ├── stretch_bending_params/
+    ├── unload_strip_line/
+    └── cost_time/
 ```
 
-Expected dataset structure:
-
-```text
-Fildeep/
-  data/
-    LF_data/
-      original_strip_line/
-      mould_line/
-      strip_section_tiff/
-      stretch_bending_params/
-      unload_strip_line/
-    HF_data/
-      original_strip_line/
-      mould_line/
-      strip_section_tiff/
-      stretch_bending_params/
-      unload_strip_line/
-```
-
-The dataset paths are configured in:
+Dataset paths can be modified in:
 
 ```text
 configs/config.ini
 ```
 
-Default data path settings:
+Default settings:
 
 ```ini
 low_data_path = ./data/LF_data
 high_data_path = ./data/HF_data
 ```
 
-## Project Structure
+## 🗂️ Project Structure
 
 ```text
 Fildeep/
-  configs/
-    config.ini
-  fildeep/
-    model.py
-    data.py
-    geometry.py
-    modules/
-      attention.py
-      decoders.py
-      encoders.py
-      fusion.py
-      losses.py
-      processors.py
-  scripts/
-    draw_model_graph.py
-    net_summary.py
-    SDF_transfer.py
-    iou_3d/
-  utils/
-  checkpoints/
-  logs/
-  main.py
-  requirements.txt
+├── configs/
+│   └── config.ini              # running mode, data paths, and hyper-parameters
+├── fildeep/
+│   ├── model.py                # FilDeep and TransformerBackbone
+│   ├── data.py                 # dataset loader
+│   ├── geometry.py             # geometry utilities
+│   └── modules/
+│       ├── encoders.py         # CLE, CSE, and MPE
+│       ├── processors.py       # low-fidelity processor
+│       ├── attention.py        # attention modules and ACF processor
+│       ├── fusion.py           # WRFE and ECFE
+│       ├── decoders.py         # CLD and CSD
+│       └── losses.py           # characteristic-line and cross-section losses
+├── scripts/
+│   ├── draw_model_graph.py
+│   ├── net_summary.py
+│   ├── SDF_transfer.py
+│   └── iou_3d/                 # 3D IoU calculation scripts
+├── checkpoints/                # saved checkpoints
+├── logs/                       # training and testing logs
+├── utils/
+├── main.py                     # training and testing entry point
+└── requirements.txt
 ```
 
-Main files:
+## 🛠️ Configuration
 
-- `main.py`: training and testing entry point.
-- `configs/config.ini`: configuration file for mode, id, paths, and hyper-parameters.
-- `fildeep/model.py`: `FilDeep` and `TransformerBackbone`.
-- `fildeep/modules/encoders.py`: `CLE`, `CSE`, and `MPE`.
-- `fildeep/modules/fusion.py`: `WRFE` and `ECFE`.
-- `fildeep/modules/processors.py`: low-fidelity Transformer processor.
-- `fildeep/modules/attention.py`: attention modules and ACF high-fidelity processor.
-- `fildeep/modules/decoders.py`: `CLD` and `CSD`.
-- `fildeep/modules/losses.py`: characteristic-line and cross-section losses.
-- `fildeep/data.py`: dataset loader.
-
-## Configuration
-
-The hyper-parameters and run settings are summarized in:
+All running settings are managed in:
 
 ```text
 configs/config.ini
@@ -141,47 +112,40 @@ test_batch_size = 10
 high_lr_p = 0.001
 ```
 
-`mode` controls whether the program trains or tests. `mode_id` controls checkpoint and log folder names.
+Here, `mode` controls training or testing, while `mode_id` controls the checkpoint and log directory names.
 
-## Train
+## 🚀 Train
 
-Before training, modify `configs/config.ini`:
+Set the following options in `configs/config.ini`:
 
 ```ini
 mode = train
 mode_id = 0
 ```
 
-Then run from the project root:
+Then run:
 
-```powershell
-cd Fildeep
+```bash
 python main.py
 ```
 
-Training outputs are saved according to `mode_id`:
+Outputs will be saved to:
 
 ```text
 checkpoints/fildeep_train_<mode_id>/best.pth
 logs/fildeep_train_<mode_id>/log.log
 ```
 
-For example, when `mode_id = 0`, the best checkpoint is saved to:
+## 🧪 Test
 
-```text
-checkpoints/fildeep_train_0/best.pth
-```
-
-## Test
-
-Before testing, modify `configs/config.ini`:
+Set the following options in `configs/config.ini`:
 
 ```ini
 mode = test
 mode_id = 0
 ```
 
-The corresponding checkpoint must exist:
+Make sure the checkpoint exists:
 
 ```text
 checkpoints/fildeep_train_<mode_id>/best.pth
@@ -189,74 +153,25 @@ checkpoints/fildeep_train_<mode_id>/best.pth
 
 Then run:
 
-```powershell
-cd Fildeep
+```bash
 python main.py
 ```
 
-Testing outputs are saved to:
+Testing logs and predictions will be saved to:
 
 ```text
 logs/fildeep_test_<mode_id>/log.log
 logs/fildeep_test_<mode_id>/unloading.csv
-```
-
-Prediction files are saved to:
-
-```text
 data/HF_data/pred_results/FilDeep/fildeep_test_<mode_id>/
 ```
 
-The test log reports the mean prediction loss, the mean distance of the last point, and the mean distance for each sample.
+A converted checkpoint for `mode_id = 0` is already provided and can be directly used for testing.
 
-## Existing Checkpoint
+The test log reports the mean prediction loss, the mean distance of the last point, and the mean distance for each sample. 
 
-A converted checkpoint is already prepared for `mode_id = 0`:
+Notably, to calculate the 3-Dimensional Intersection over Union, please install [Siemens NX](https://plm.sw.siemens.com/en-US/nx/).
 
-```text
-checkpoints/fildeep_train_0/best.pth
-```
-
-You can directly test it by setting:
-
-```ini
-mode = test
-mode_id = 0
-```
-
-and running:
-
-```powershell
-cd Fildeep
-python main.py
-```
-
-## TensorBoard
-
-The current `main.py` writes text logs to:
-
-```text
-logs/fildeep_train_<mode_id>/log.log
-logs/fildeep_test_<mode_id>/log.log
-```
-
-If TensorBoard logging is enabled in future experiments, logs can be visualized with:
-
-```powershell
-tensorboard --logdir .\logs --port 9999
-```
-
-Then open:
-
-```text
-http://localhost:9999
-```
-
-## 3D IoU
-
-If you want to further calculate the 3-Dimensional Intersection over Union (3D IoU), you need to install [Siemens NX](https://plm.sw.siemens.com/en-US/nx/).
-
-After generating prediction results, add the prediction result folder to the corresponding script under:
+After generating prediction results, add the prediction folder to the corresponding script under:
 
 ```text
 scripts/iou_3d/
@@ -264,10 +179,20 @@ scripts/iou_3d/
 
 Then run the script using the playback function of Siemens NX.
 
-## Citation
+## ✒️ Citation
 
-If you find this project useful, please cite:
+If you find our work useful for your research, please consider citing our paper:
 
-```text
-FilDeep: Learning Large Deformations of Elastic-Plastic Solids with Multi-Fidelity Data
+```bibtex
+@inproceedings{FilDeep,
+  title={{FilDeep}: Learning large deformations of elastic-plastic solids with multi-fidelity data},
+  author={Tang, Jianheng and Tao, Shilong and Feng, Zhe and Sun, Haonan and Wang, Menglu and Zhu, Zhanxing and Liu, Yunhuai},
+  booktitle={Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V. 1},
+  pages={2458--2469},
+  year={2026}
+}
 ```
+
+## ✉️ Contact
+
+If you have any questions or suggestions regarding our work, please feel free to contact us via email at [tangentheng@gmail.com](mailto:tangentheng@gmail.com).
